@@ -1,17 +1,5 @@
 # Agent Control Plane
 
-## Hosted Project authority
-
-The Railway gateway's authenticated `/internal/project-context` endpoint is
-the hosted read authority for GitHub Projects. It mints a GitHub App
-installation token server-side, caches bounded Project snapshots, and returns
-Project fields plus item field values without exposing GitHub credentials to a
-developer or agent. Client skills should set `ACP_GATEWAY_URL` and
-`ACP_GATEWAY_TOKEN`; when configured, they must not fall back to local `gh
-project` or GraphQL calls. Mutations remain explicitly unavailable until an
-allowlisted gateway operation is implemented; clients must fail closed rather
-than bypassing ACP.
-
 Provider-neutral admission, evidence, and qualification controls for autonomous software delivery.
 
 ACP is the governance layer between a delivery request and an autonomous
@@ -143,12 +131,24 @@ remains fixed. See [CUSTOMIZATION.md](docs/CUSTOMIZATION.md).
 
 ## Roadmap
 
-1. Complete the GitHub adapter using bounded ProjectsV2 snapshots and webhook invalidation.
-2. Add Railway and Vercel adapters with deployment/browser evidence fixtures.
+1. Extend the CLI-backed GitHub client with bounded ProjectsV2 snapshots and webhook invalidation.
+2. Add deployment and browser evidence fixtures for the CLI-backed Railway and Vercel clients.
 3. Add a supervised coordinator service with durable leases and a private bridge.
 4. Add policy configuration and schema migration tooling.
 5. Add a local evidence viewer and decision replay command.
 6. Add additional providers without changing policy contracts.
+
+## Hosted Project authority
+
+When a hosted gateway is used, the Railway gateway's authenticated `/internal/project-context` endpoint is
+the hosted read authority for GitHub Projects. It mints a GitHub App
+installation token server-side, caches bounded Project snapshots, and returns
+Project fields plus item field values without exposing GitHub credentials to a
+developer or agent. Client skills should set `ACP_GATEWAY_URL` and
+`ACP_GATEWAY_TOKEN`; when configured, they must not fall back to local `gh
+project` or GraphQL calls. Mutations remain explicitly unavailable until an
+allowlisted gateway operation is implemented; clients must fail closed rather
+than bypassing ACP.
 
 ## Setup and context
 
@@ -172,16 +172,14 @@ requires an available cached quota probe and spaces mutations with
 `ACP_GITHUB_MUTATION_INTERVAL` (or `--interval`) so a reconciliation cannot
 create a request storm.
 
-The current provider modules are contract adapters with injected clients. They
+The provider modules are contract adapters with injected clients. They
 intentionally do not contain credentials, implicit retries, or provider-specific
-policy. Live clients and deployment wiring are the next integration boundary.
+policy. CLI-backed clients for authenticated GitHub, Railway, and Vercel
+environments supply the live calls; they remain supervised: targets,
+credentials, timeouts, and qualification evidence must be supplied explicitly.
 
 For hosted deployments, keep `ACP_GATEWAY_TOKEN` in the deployment secret store
 and inject it only into the local agent process when setup explicitly configures
 the gateway. Startup distinguishes gateway health, local credential presence,
 App-token probing, and fresh Project-context verification; a missing local token
 must never be misclassified as missing GitHub Project access.
-
-CLI-backed provider clients are now available for authenticated GitHub, Railway,
-and Vercel environments. They remain supervised: targets, credentials, timeouts,
-and qualification evidence must be supplied explicitly.
