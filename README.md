@@ -1,6 +1,9 @@
 # Agent Control Plane
 
-Provider-neutral admission, evidence, and qualification controls for autonomous software delivery.
+**Govern delivery work from admission through human review.** The control plane declares what work is authorized and what evidence a delivery needs.
+
+[![citation: CITATION.cff](https://img.shields.io/badge/citation-CITATION.cff-blue)](CITATION.cff) <br>
+[![license: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE) [![package: 0.1.0](https://img.shields.io/badge/package-0.1.0-1bb39c)](pyproject.toml)
 
 ACP is the governance layer between a delivery request and an autonomous
 implementation agent. It determines whether work is authorized, what evidence
